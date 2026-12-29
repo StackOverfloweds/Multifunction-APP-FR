@@ -27,11 +27,11 @@ const modules = [
     to: '/server-metrics',
     accent: 'cyan',
     icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
-    badgeText: 'LIVE SYSTEM',
-    title: 'Server Public Metrics',
+    badgeText: 'LANGSUNG',
+    title: 'Kondisi Server',
     description:
-      'Pantau performa hardware server (CPU Load, RAM, Disk Usage, Uptime) secara real-time via grafik.',
-    footerText: 'Lihat Public Dashboard',
+      'Pantau CPU, RAM, disk, dan suhu server secara langsung.',
+    footerText: 'Lihat Kondisi Server',
   },
   {
     key: 'ai-engineer',
@@ -53,12 +53,26 @@ const modules = [
     title: 'User Management',
     description:
       'Pengelolaan hierarki hak akses pengguna (Super Admin, Admin, & User) serta kontrol otentikasi.',
-    footerText: 'Modul Siap Dikembangkan',
+    footerText: 'Segera hadir',
     adminOnly: true,
+    disabled: true,
+  },
+  {
+    key: 'trading',
+    to: '/trading',
+    accent: 'cyan',
+    icon: 'M3 17l6-6 4 4 8-8m0 0h-5m5 0v5',
+    badgeText: 'SUPER ADMIN',
+    title: 'Bot Trading',
+    description: 'Pantau bot safe-mode: posisi, alasan setiap keputusan, peluang tiap koin, dan kalkulator nominal.',
+    footerText: 'Buka Bot Trading',
+    superAdminOnly: true,
   },
 ]
 
-const visibleModules = modules.filter((m) => !m.adminOnly || authStore.isAdmin)
+const visibleModules = modules.filter(
+  (m) => (!m.adminOnly || authStore.isAdmin) && (!m.superAdminOnly || authStore.isSuperAdmin),
+)
 </script>
 
 <template>
@@ -139,6 +153,7 @@ const visibleModules = modules.filter((m) => !m.adminOnly || authStore.isAdmin)
           :title="mod.title"
           :description="mod.description"
           :footer-text="mod.footerText"
+          :disabled="mod.disabled"
         />
       </div>
     </div>
