@@ -12,10 +12,31 @@ import { defineStore } from 'pinia'
  * router guard, dashboard), sedangkan composable dipanggil dari
  * form login/register/logout.
  */
+// GraphQL mengirim peran sebagai nama enum (SUPER_ADMIN), backend memakai super_admin.
+const normalize = (user) => (user ? { ...user, role: user.role?.toLowerCase() } : null)
+
+function readUser() {
+  try {
+    return normalize(JSON.parse(localStorage.getItem('user') || 'null'))
+  } catch {
+    return null
+  }
+}
+
+/** Waktu habis token (ms), dibaca dari isi JWT; 0 bila tidak terbaca. */
+export function expiryOf(token) {
+  try {
+    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000
+  } catch {
+    return 0
+  }
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: localStorage.getItem('token') || null,
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: readUser(),
+    leaving: false, // sedang keluar lewat tombol Log Out
   }),
 
   getters: {
@@ -30,14 +51,19 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     setSession({ token, user }) {
       this.token = token
-      this.user = user
       localStorage.setItem('token', token)
-      localStorage.setItem('user', JSON.stringify(user))
+      this.setUser(user)
     },
 
     setUser(user) {
-      this.user = user
-      localStorage.setItem('user', JSON.stringify(user))
+      this.user = normalize(user)
+      localStorage.setItem('user', JSON.stringify(this.user))
+    },
+
+    /** Mengikuti login, logout, atau pembaruan token dari tab lain. */
+    syncFromStorage() {
+      this.token = localStorage.getItem('token') || null
+      this.user = readUser()
     },
 
     clearSession() {

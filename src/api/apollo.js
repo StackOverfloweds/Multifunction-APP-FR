@@ -1,4 +1,5 @@
-import { ApolloClient, InMemoryCache, createHttpLink, from } from '@apollo/client/core'
+import { ApolloClient, InMemoryCache, from } from '@apollo/client/core'
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import { setContext } from '@apollo/client/link/context'
 import { onError } from '@apollo/client/link/error'
 import { useAuthStore } from '@/stores/auth'
@@ -10,10 +11,16 @@ import { useAuthStore } from '@/stores/auth'
  * - Header Authorization otomatis terpasang (authLink).
  * - Token yang sudah invalid/expired otomatis memicu logout (errorLink),
  *   tanpa setiap komponen harus menangani kasus 401 sendiri-sendiri.
+ * - Upload file (mutation uploadChunk, scalar `Upload`) otomatis dikirim
+ *   sebagai multipart/form-data sesuai GraphQL Multipart Request Spec,
+ *   yang dipahami oleh scalar Upload (mll-lab/graphql-php-scalars) di
+ *   backend Lighthouse. createUploadLink adalah drop-in replacement dari
+ *   createHttpLink - request GraphQL biasa (login, files, dst) tetap
+ *   berjalan normal lewat link yang sama, tidak perlu link terpisah.
  */
 
-const httpLink = createHttpLink({
-  uri: import.meta.env.VITE_GRAPHQL_URL ?? 'http://localhost:8000/graphql',
+const httpLink = createUploadLink({
+  uri: import.meta.env.VITE_GRAPHQL_URL || '/graphql',
 })
 
 const authLink = setContext((_, { headers }) => {
@@ -29,7 +36,7 @@ const authLink = setContext((_, { headers }) => {
 
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   const isUnauthenticated =
-    graphQLErrors?.some((err) => err.extensions?.category === 'authentication') ||
+    graphQLErrors?.some((err) => err.message === 'Unauthenticated.') ||
     networkError?.statusCode === 401
 
   if (isUnauthenticated) {
