@@ -391,3 +391,18 @@ Use environment variables for secrets and keep production credentials outside th
 ## License
 
 This project is currently maintained as a personal/private development project. No open-source license has been defined unless explicitly added to the repository.
+
+## Bot Trading
+
+Halaman `/trading` (khusus super admin) menampilkan dashboard dari repo
+[indodax-safe-mode-dashboard](https://github.com/StackOverfloweds/indodax-safe-mode-dashboard). Kodenya tetap di
+repo masing-masing; yang digabung hanya aksesnya:
+
+```text
+Browser ── /             frontend ini (hasil npm run build)
+        ── /trading-app/ dashboard bot, dibangun dengan VITE_EMBED_API=/api/trading
+        ── /graphql, /api backend Laravel ── /api/trading ── API bot safe-mode
+```
+
+Untuk pengembangan, `npm run dev` meneruskan ketiga alamat itu ke `BACKEND_URL` (bawaan
+`http://localhost:8000`) dan `TRADING_APP_URL` (bawaan `http://localhost:5175`).

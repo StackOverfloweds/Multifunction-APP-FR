@@ -1,11 +1,11 @@
 <script setup>
-/**
- * Root komponen hanya merender halaman sesuai rute aktif.
- * Semua wrapper (GuestLayout / AppLayout) diatur per-view supaya
- * halaman lain (mis. halaman publik tanpa layout) tetap fleksibel.
- */
+import ToastContainer from '@/components/ui/ToastContainer.vue'
+import { useSession } from '@/composables/useSession'
+
+useSession()
 </script>
 
 <template>
   <router-view />
+  <ToastContainer />
 </template>
