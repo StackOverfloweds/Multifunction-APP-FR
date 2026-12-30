@@ -8,6 +8,7 @@ export const UPDATE_PROFILE_MUTATION = gql`
       username
       email
       role
+      canTrade
     }
   }
 `

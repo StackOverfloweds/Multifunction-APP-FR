@@ -23,6 +23,7 @@ export const AUTH_PAYLOAD_FIELDS = gql`
       username
       email
       role
+      canTrade
     }
   }
 `
@@ -77,6 +78,7 @@ export const ME_QUERY = gql`
       username
       email
       role
+      canTrade
     }
   }
 `

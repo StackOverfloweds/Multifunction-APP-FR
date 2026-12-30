@@ -15,7 +15,7 @@ const links = computed(() => [
   { to: '/storage', label: 'Storage' },
   { to: '/ai-engineer', label: 'AI' },
   { to: '/server-metrics', label: 'Server' },
-  ...(authStore.isSuperAdmin ? [{ to: '/trading', label: 'Trading' }] : []),
+  ...(authStore.canTrade ? [{ to: '/trading', label: 'Trading' }] : []),
 ])
 
 const mobileOpen = ref(false)
