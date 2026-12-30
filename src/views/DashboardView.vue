@@ -62,16 +62,16 @@ const modules = [
     to: '/trading',
     accent: 'cyan',
     icon: 'M3 17l6-6 4 4 8-8m0 0h-5m5 0v5',
-    badgeText: 'SUPER ADMIN',
+    badgeText: 'KHUSUS ANDA',
     title: 'Bot Trading',
     description: 'Pantau bot safe-mode: posisi, alasan setiap keputusan, peluang tiap koin, dan kalkulator nominal.',
     footerText: 'Buka Bot Trading',
-    superAdminOnly: true,
+    tradingOnly: true,
   },
 ]
 
 const visibleModules = modules.filter(
-  (m) => (!m.adminOnly || authStore.isAdmin) && (!m.superAdminOnly || authStore.isSuperAdmin),
+  (m) => (!m.adminOnly || authStore.isAdmin) && (!m.tradingOnly || authStore.canTrade),
 )
 </script>
 
