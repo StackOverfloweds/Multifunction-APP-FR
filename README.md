@@ -395,7 +395,8 @@ This project is currently maintained as a personal/private development project. 
 ## Pemasangan di server
 
 Frontend, API, dan GraphQL berada di satu alamat, jadi tidak ada URL yang perlu diatur dan CORS tidak
-dibutuhkan. Pengaturannya ada di `deploy/nginx.conf`:
+dibutuhkan. Pengaturan nginx, pemasangan pertama, dan peta semua layanan ada di repo
+[multifunction-infra](https://github.com/StackOverfloweds/multifunction-infra).
 
 | Alamat | Tujuan |
 |---|---|
@@ -403,17 +404,7 @@ dibutuhkan. Pengaturannya ada di `deploy/nginx.conf`:
 | `/trading-app/` | dashboard bot di `/var/www/trading-app` |
 | lainnya | frontend ini di `/var/www/multifunction-fr` |
 
-Pertama kali:
-
-```bash
-npm run build
-scp -r deploy home@server:multifunction-deploy
-scp -r dist home@server:multifunction-deploy/
-ssh -t home@server sudo bash multifunction-deploy/setup-server.sh
-```
-
-Untuk kembali ke tampilan lama: `sudo bash multifunction-deploy/setup-server.sh kembali`.
-Setelah itu, setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets server sudah diisi.
+Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets server sudah diisi.
 
 ## Bot Trading
 
