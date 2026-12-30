@@ -86,6 +86,13 @@ const userMenuOpen = ref(false)
             v-if="userMenuOpen"
             class="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-700/80 bg-[#1e293b] p-1 shadow-2xl shadow-black/30"
           >
+            <router-link
+              to="/profile"
+              class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+              @click="userMenuOpen = false"
+            >
+              Profil
+            </router-link>
             <button
               type="button"
               :disabled="logoutLoading"
@@ -153,6 +160,13 @@ const userMenuOpen = ref(false)
         </div>
 
         <div class="mt-3 space-y-1 px-3">
+          <router-link
+            to="/profile"
+            class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white"
+            @click="mobileOpen = false"
+          >
+            Profil
+          </router-link>
           <button
             type="button"
             :disabled="logoutLoading"

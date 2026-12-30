@@ -15,7 +15,7 @@ const emit = defineEmits(['open', 'move', 'delete'])
 </script>
 
 <template>
-  <div v-if="folders.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+  <div v-if="folders.length" class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
     <div
       v-for="folder in folders"
       :key="folder.id"
@@ -28,10 +28,10 @@ const emit = defineEmits(['open', 'move', 'delete'])
         <span class="truncate text-sm text-slate-200" :title="folder.name">{{ folder.name }}</span>
       </button>
 
-      <div class="flex flex-shrink-0 items-center gap-1.5 opacity-0 transition group-hover:opacity-100">
+      <div class="flex flex-shrink-0 items-center gap-0.5">
         <button
           type="button"
-          class="text-slate-500 transition hover:text-indigo-400"
+          class="p-1 text-slate-500 transition hover:text-indigo-400"
           title="Pindahkan folder"
           @click="emit('move', folder)"
         >
@@ -42,7 +42,7 @@ const emit = defineEmits(['open', 'move', 'delete'])
         <button
           v-if="canDelete"
           type="button"
-          class="text-slate-500 transition hover:text-rose-400"
+          class="p-1 text-slate-500 transition hover:text-rose-400"
           title="Hapus folder"
           @click="emit('delete', folder)"
         >

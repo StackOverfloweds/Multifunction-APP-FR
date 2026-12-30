@@ -392,6 +392,29 @@ Use environment variables for secrets and keep production credentials outside th
 
 This project is currently maintained as a personal/private development project. No open-source license has been defined unless explicitly added to the repository.
 
+## Pemasangan di server
+
+Frontend, API, dan GraphQL berada di satu alamat, jadi tidak ada URL yang perlu diatur dan CORS tidak
+dibutuhkan. Pengaturannya ada di `deploy/nginx.conf`:
+
+| Alamat | Tujuan |
+|---|---|
+| `/graphql`, `/api/*` | Laravel di `/var/www/my-app` |
+| `/trading-app/` | dashboard bot di `/var/www/trading-app` |
+| lainnya | frontend ini di `/var/www/multifunction-fr` |
+
+Pertama kali:
+
+```bash
+npm run build
+scp -r deploy home@server:multifunction-deploy
+scp -r dist home@server:multifunction-deploy/
+ssh -t home@server sudo bash multifunction-deploy/setup-server.sh
+```
+
+Untuk kembali ke tampilan lama: `sudo bash multifunction-deploy/setup-server.sh kembali`.
+Setelah itu, setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets server sudah diisi.
+
 ## Bot Trading
 
 Halaman `/trading` (khusus super admin) menampilkan dashboard dari repo

@@ -40,6 +40,7 @@ export function useStorage() {
 
   const { result, loading, refetch } = useQuery(FILES_QUERY, variables, {
     fetchPolicy: 'cache-and-network',
+    keepPreviousResult: true, // tabel tidak berkedip kosong saat mencari atau pindah halaman
   })
 
   const files = computed(() => result.value?.files?.data ?? [])
@@ -53,7 +54,12 @@ export function useStorage() {
 
   async function refreshAll() {
     folderTree.invalidate()
-    await Promise.all([folderTree.ensureLoaded(true), refetch()])
+    try {
+      await Promise.all([folderTree.ensureLoaded(true), refetch()])
+    } catch (err) {
+      // Sesi yang habis sudah dialihkan ke halaman login.
+      if (err?.networkError?.statusCode !== 401) toast.error('Gagal memuat daftar file.')
+    }
   }
 
   function goToFolder(folderId) {

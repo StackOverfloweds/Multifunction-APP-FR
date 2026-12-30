@@ -1,0 +1,39 @@
+name: Deploy
+
+# Memasang hasil build ke server. Butuh secrets yang sama dengan repo backend:
+# TAILSCALE_AUTHKEY, SERVER_HOST, SERVER_USER, SERVER_SSH_KEY, SERVER_PORT.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SERVER_PORT: ${{ secrets.SERVER_PORT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: env.SERVER_HOST == ''
+        run: echo "::warning::Secrets server belum diisi, hasil build tidak dipasang."
+      - if: env.SERVER_HOST != ''
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+      - if: env.SERVER_HOST != ''
+        env:
+          KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          bash deploy/upload.sh dist "$SERVER_USER@$SERVER_HOST" /var/www/multifunction-fr \
+            -i key -p "${SERVER_PORT:-22}" -o StrictHostKeyChecking=accept-new

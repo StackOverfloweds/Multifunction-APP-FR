@@ -1,11 +1,10 @@
 import { ref } from 'vue'
-import { useMutation, useLazyQuery } from '@vue/apollo-composable'
+import { useMutation } from '@vue/apollo-composable'
 import { useRouter } from 'vue-router'
 import {
   LOGIN_MUTATION,
   REGISTER_MUTATION,
   LOGOUT_MUTATION,
-  ME_QUERY,
 } from '@/api/graphql/auth.graphql'
 import { useAuthStore } from '@/stores/auth'
 import { apolloClient } from '@/api/apollo'
@@ -14,8 +13,8 @@ import { apolloClient } from '@/api/apollo'
  * Composable terpusat untuk semua aksi autentikasi.
  *
  * Ini adalah "unit fungsi yang bisa dipakai di banyak tempat" yang
- * dimaksud: LoginView, RegisterView, AppNavbar (tombol logout), dan
- * router guard (fetchMe) semua memanggil composable yang sama ini,
+ * dimaksud: LoginView, RegisterView, dan AppNavbar
+ * (tombol logout) semua memanggil composable yang sama ini,
  * bukan menulis ulang query/mutation GraphQL masing-masing.
  *
  * Kalau nanti perlu ditambah, misalnya loginWithGoogle atau
@@ -37,9 +36,6 @@ export function useAuth() {
   const { mutate: loginMutation, loading: loginLoading } = useMutation(LOGIN_MUTATION)
   const { mutate: registerMutation, loading: registerLoading } = useMutation(REGISTER_MUTATION)
   const { mutate: logoutMutation, loading: logoutLoading } = useMutation(LOGOUT_MUTATION)
-  const { load: loadMe, refetch: refetchMe } = useLazyQuery(ME_QUERY, null, {
-    fetchPolicy: 'network-only',
-  })
 
   function extractErrorMessage(err) {
     return err?.graphQLErrors?.[0]?.message || err?.message || 'Terjadi kesalahan, coba lagi.'
@@ -88,28 +84,17 @@ export function useAuth() {
     } catch {
       // Token mungkin sudah invalid di server - tetap lanjut bersihkan sesi lokal.
     } finally {
-      authStore.leaving = true
-      authStore.clearSession()
-      await router.replace({ name: 'login' })
-      authStore.leaving = false
-      await apolloClient.clearStore() // data pengguna ini tidak boleh terlihat pengguna berikutnya
+      await leave()
     }
   }
 
-  /**
-   * Ambil ulang data user (dipakai router guard untuk validasi token
-   * saat reload halaman, dan bisa dipakai ulang di ProfileView nanti).
-   */
-  async function fetchMe() {
-    try {
-      const result = (await loadMe()) || (await refetchMe())
-      const user = result?.data?.me ?? result?.me
-      if (user) authStore.setUser(user)
-      return user
-    } catch (err) {
-      authStore.clearSession()
-      throw err
-    }
+  /** Membersihkan sesi di browser ini dan kembali ke halaman login. */
+  async function leave() {
+    authStore.leaving = true
+    authStore.clearSession()
+    await router.replace({ name: 'login' })
+    authStore.leaving = false
+    await apolloClient.clearStore() // data pengguna ini tidak boleh terlihat pengguna berikutnya
   }
 
   return {
@@ -120,6 +105,6 @@ export function useAuth() {
     login,
     register,
     logout,
-    fetchMe,
+    leave,
   }
 }
