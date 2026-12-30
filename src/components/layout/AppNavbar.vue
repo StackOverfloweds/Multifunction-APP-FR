@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAuth } from '@/composables/useAuth'
 
@@ -10,6 +10,13 @@ import { useAuth } from '@/composables/useAuth'
  */
 const authStore = useAuthStore()
 const { logout, logoutLoading } = useAuth()
+
+const links = computed(() => [
+  { to: '/storage', label: 'Storage' },
+  { to: '/ai-engineer', label: 'AI' },
+  { to: '/server-metrics', label: 'Server' },
+  ...(authStore.isSuperAdmin ? [{ to: '/trading', label: 'Trading' }] : []),
+])
 
 const mobileOpen = ref(false)
 const userMenuOpen = ref(false)
@@ -28,14 +35,14 @@ const userMenuOpen = ref(false)
               A
             </div>
             <span
-              class="hidden text-lg font-bold tracking-tight text-white transition-colors group-hover:text-indigo-300 sm:block"
+              class="whitespace-nowrap hidden text-lg font-bold tracking-tight text-white transition-colors group-hover:text-indigo-300 sm:block"
             >
               Multifunction APP
             </span>
           </router-link>
 
           <!-- Navigation Links -->
-          <div class="hidden items-center space-x-2 sm:-my-px sm:ms-10 sm:flex">
+          <div class="hidden items-center space-x-1 md:-my-px md:ms-8 md:flex">
             <router-link
               to="/dashboard"
               class="group inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-slate-800/70 hover:text-white"
@@ -46,11 +53,20 @@ const userMenuOpen = ref(false)
               </svg>
               <span>Dashboard</span>
             </router-link>
+            <router-link
+              v-for="link in links"
+              :key="link.to"
+              :to="link.to"
+              class="inline-flex items-center rounded-xl px-3 py-2 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-slate-800/70 hover:text-white"
+              active-class="text-white bg-slate-800/70"
+            >
+              {{ link.label }}
+            </router-link>
           </div>
         </div>
 
         <!-- Settings Dropdown -->
-        <div class="relative hidden sm:ms-6 sm:flex sm:items-center">
+        <div class="relative hidden md:ms-6 md:flex md:items-center">
           <button
             type="button"
             class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/40 px-3 py-2 text-sm font-medium leading-4 text-slate-300 transition-all duration-200 hover:border-slate-600 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
@@ -65,11 +81,18 @@ const userMenuOpen = ref(false)
             </svg>
           </button>
 
+          <div v-if="userMenuOpen" class="fixed inset-0 z-40" @click="userMenuOpen = false"></div>
           <div
             v-if="userMenuOpen"
             class="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-700/80 bg-[#1e293b] p-1 shadow-2xl shadow-black/30"
-            @click.outside="userMenuOpen = false"
           >
+            <router-link
+              to="/profile"
+              class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+              @click="userMenuOpen = false"
+            >
+              Profil
+            </router-link>
             <button
               type="button"
               :disabled="logoutLoading"
@@ -87,7 +110,7 @@ const userMenuOpen = ref(false)
         </div>
 
         <!-- Hamburger -->
-        <div class="-me-2 flex items-center sm:hidden">
+        <div class="-me-2 flex items-center md:hidden">
           <button
             class="inline-flex items-center justify-center rounded-xl p-2.5 text-slate-400 transition-all duration-200 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             @click="mobileOpen = !mobileOpen"
@@ -102,7 +125,7 @@ const userMenuOpen = ref(false)
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div v-if="mobileOpen" class="border-t border-slate-800/80 bg-[#1e293b] sm:hidden">
+    <div v-if="mobileOpen" class="border-t border-slate-800/80 bg-[#1e293b] md:hidden">
       <div class="space-y-1 px-3 pb-3 pt-2">
         <router-link
           to="/dashboard"
@@ -110,6 +133,16 @@ const userMenuOpen = ref(false)
           @click="mobileOpen = false"
         >
           Dashboard
+        </router-link>
+        <router-link
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white"
+          active-class="text-white bg-slate-800/70"
+          @click="mobileOpen = false"
+        >
+          {{ link.label }}
         </router-link>
       </div>
 
@@ -127,6 +160,13 @@ const userMenuOpen = ref(false)
         </div>
 
         <div class="mt-3 space-y-1 px-3">
+          <router-link
+            to="/profile"
+            class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white"
+            @click="mobileOpen = false"
+          >
+            Profil
+          </router-link>
           <button
             type="button"
             :disabled="logoutLoading"

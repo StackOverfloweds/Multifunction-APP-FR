@@ -24,6 +24,37 @@ const routes = [
     component: () => import('@/views/DashboardView.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    path: '/storage',
+    name: 'storage',
+    component: () => import('@/views/StorageView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/ai-engineer/:id?',
+    name: 'ai-engineer',
+    component: () => import('@/views/AiEngineerView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/server-metrics',
+    name: 'server-metrics',
+    component: () => import('@/views/ServerMetricsView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/trading',
+    name: 'trading',
+    component: () => import('@/views/TradingView.vue'),
+    meta: { requiresAuth: true, superAdmin: true },
+  },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: () => import('@/views/ProfileView.vue'),
+    meta: { requiresAuth: true },
+  },
+  { path: '/:rest(.*)*', redirect: '/dashboard' },
 ]
 
 const router = createRouter({
@@ -49,7 +80,14 @@ router.beforeEach((to) => {
     return { name: 'dashboard' }
   }
 
+  if (to.meta.superAdmin && !authStore.isSuperAdmin) {
+    return { name: 'dashboard' }
+  }
+
   return true
 })
+
+// Tab yang terbuka saat rilis baru dipasang masih meminta file versi lama.
+window.addEventListener('vite:preloadError', () => window.location.reload())
 
 export default router
