@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { apiFetch } from '@/api/rest'
 import AppLayout from '@/layouts/AppLayout.vue'
+import ServiceList from '@/components/server/ServiceList.vue'
 import AlertBanner from '@/components/ui/AlertBanner.vue'
 import { formatBytes } from '@/composables/useChunkedUpload'
 
@@ -79,6 +80,7 @@ onUnmounted(() => {
           </div>
         </section>
       </div>
+      <ServiceList />
       <p v-if="data" class="text-sm text-slate-500">Grafik memuat 5 menit terakhir, dari 0% sampai 100%.</p>
     </div>
   </AppLayout>
