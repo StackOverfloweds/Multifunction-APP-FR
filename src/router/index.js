@@ -48,6 +48,12 @@ const routes = [
     component: () => import('@/views/TradingView.vue'),
     meta: { requiresAuth: true, superAdmin: true },
   },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: () => import('@/views/ProfileView.vue'),
+    meta: { requiresAuth: true },
+  },
   { path: '/:rest(.*)*', redirect: '/dashboard' },
 ]
 
@@ -80,5 +86,8 @@ router.beforeEach((to) => {
 
   return true
 })
+
+// Tab yang terbuka saat rilis baru dipasang masih meminta file versi lama.
+window.addEventListener('vite:preloadError', () => window.location.reload())
 
 export default router

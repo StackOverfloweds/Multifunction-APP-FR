@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apolloClient } from '@/api/apollo'
-import { REFRESH_TOKEN_MUTATION } from '@/api/graphql/auth.graphql'
+import { ME_QUERY, REFRESH_TOKEN_MUTATION } from '@/api/graphql/auth.graphql'
 import { expiryOf, useAuthStore } from '@/stores/auth'
 
 const EARLY = 10 * 60_000 // perbarui 10 menit sebelum habis
@@ -26,12 +26,23 @@ export function useSession() {
     }
   }
 
+  /** Peran atau username bisa berubah sejak login terakhir; menu mengikuti yang terbaru. */
+  async function refreshUser() {
+    if (!auth.token) return
+    try {
+      const { data } = await apolloClient.query({ query: ME_QUERY, fetchPolicy: 'network-only' })
+      if (data?.me && auth.token) auth.setUser(data.me)
+    } catch {
+      // Server tidak terjangkau: pakai data terakhir.
+    }
+  }
+
   const onStorage = (e) => {
     if (e.key === 'token' || e.key === 'user' || e.key === null) auth.syncFromStorage()
   }
 
   onMounted(() => {
-    keepAlive()
+    keepAlive().then(refreshUser)
     timer = setInterval(keepAlive, 30_000)
     window.addEventListener('storage', onStorage)
   })
