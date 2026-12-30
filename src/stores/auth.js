@@ -43,6 +43,8 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => Boolean(state.token),
 
     // Selaras dengan helper isSuperAdmin()/isAdmin()/isUser() di app/Models/User.php backend
+    // Ditentukan backend (TRADING_USERNAME), bukan dari peran.
+    canTrade: (state) => state.user?.canTrade === true,
     isSuperAdmin: (state) => state.user?.role === 'super_admin',
     isAdmin: (state) => ['super_admin', 'admin'].includes(state.user?.role),
     initial: (state) => (state.user?.username?.charAt(0) || '?').toUpperCase(),

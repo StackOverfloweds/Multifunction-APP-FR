@@ -46,7 +46,7 @@ const routes = [
     path: '/trading',
     name: 'trading',
     component: () => import('@/views/TradingView.vue'),
-    meta: { requiresAuth: true, superAdmin: true },
+    meta: { requiresAuth: true, trading: true },
   },
   {
     path: '/profile',
@@ -80,7 +80,7 @@ router.beforeEach((to) => {
     return { name: 'dashboard' }
   }
 
-  if (to.meta.superAdmin && !authStore.isSuperAdmin) {
+  if (to.meta.trading && !authStore.canTrade) {
     return { name: 'dashboard' }
   }
 

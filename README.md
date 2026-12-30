@@ -417,7 +417,7 @@ Setelah itu, setiap push ke `main` memasang versi baru lewat GitHub Actions bila
 
 ## Bot Trading
 
-Halaman `/trading` (khusus super admin) menampilkan dashboard dari repo
+Halaman `/trading` (khusus super admin dengan username `TRADING_USERNAME` di backend) menampilkan dashboard dari repo
 [indodax-safe-mode-dashboard](https://github.com/StackOverfloweds/indodax-safe-mode-dashboard). Kodenya tetap di
 repo masing-masing; yang digabung hanya aksesnya:
 
