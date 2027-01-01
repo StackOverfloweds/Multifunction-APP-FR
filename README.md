@@ -408,8 +408,13 @@ Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets serv
 
 ## Halaman Depan
 
-`/` terbuka tanpa login dan menampilkan proyek dari GitHub. Menambah atau menghapus proyek cukup lewat pin di profil GitHub
-(repo publik) atau topik `portfolio` (repo private); kodenya tidak perlu diubah. Lihat README backend.
+`/` terbuka untuk umum: pembuka dengan jaringan interaktif, kartu proyek, bidang kerja, alat, kalender aktivitas, dan footer identitas.
+
+- **Proyek dan aktivitas** datang dari GitHub lewat `GET /api/portfolio`. Pin repo di profil GitHub untuk menampilkannya; repo private
+  memakai topik `portfolio` (lihat README backend).
+- **Peran, alat, bidang kerja, dan tautan** diatur di `src/data/profil.js`. Di sana juga ada deskripsi cadangan dan gambar per proyek;
+  deskripsi dari GitHub selalu didahulukan.
+- Komponennya di `src/components/home`. Animasi berhenti bila perangkat meminta gerak dikurangi, dan bisa dijeda pengunjung.
 
 ## Kelola Pengguna
 

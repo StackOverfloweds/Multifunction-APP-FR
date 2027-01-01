@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "@vue/apollo-composable": "^4.2.2",
     "apollo-upload-client": "^18.0.1",
     "dompurify": "^3.5.2",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-vue": "^6.0.8",
+    "simple-icons": "^16.42.0",
     "tailwindcss": "^4.1.14",
     "vite": "^8.2.0"
   }

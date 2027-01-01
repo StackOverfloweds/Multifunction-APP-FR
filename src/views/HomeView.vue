@@ -1,13 +1,24 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import '@fontsource-variable/bricolage-grotesque'
 import { apiFetch } from '@/api/rest'
 import { useAuthStore } from '@/stores/auth'
+import { bidang, nama, pelengkap, peran } from '@/data/profil'
+import { moving, vMuncul } from '@/composables/useMotion'
+import NetworkField from '@/components/home/NetworkField.vue'
+import ProjectCard from '@/components/home/ProjectCard.vue'
+import ProjectDialog from '@/components/home/ProjectDialog.vue'
+import ToolWall from '@/components/home/ToolWall.vue'
+import ActivityMap from '@/components/home/ActivityMap.vue'
+import HomeFooter from '@/components/home/HomeFooter.vue'
 
-/** Halaman depan, terbuka tanpa login. Isinya mengikuti GitHub (PortfolioController di backend). */
+/** Halaman depan, terbuka tanpa login. Proyek dan aktivitas mengikuti GitHub (PortfolioController di backend). */
 const auth = useAuthStore()
 const state = ref('loading') // loading | ready | error
 const profile = ref(null)
+const activity = ref(null)
 const projects = ref([])
+const name = computed(() => profile.value?.name ?? nama)
 
 async function load() {
   state.value = 'loading'
@@ -21,92 +32,199 @@ async function load() {
     if (!response.ok) throw new Error()
     const data = await response.json()
     profile.value = data.profile
+    activity.value = data.activity ?? null
+    // Yang sudah berisi kode lebih dulu; dalam tiap kelompok urutannya tetap dari yang terbaru.
     projects.value = data.projects
+      .map((p) => ({
+        ...p,
+        title: p.name.replace(/[-_]+/g, ' '),
+        description: p.description || pelengkap[p.name]?.deskripsi || '',
+        color: p.languages[0]?.color ?? '#bb9af7',
+        year: new Date(p.created_at).getFullYear(),
+      }))
+      .sort((a, b) => Boolean(b.languages.length) - Boolean(a.languages.length))
     state.value = 'ready'
   } catch {
     state.value = 'error'
   }
 }
-onMounted(load)
 
-const yearOf = (iso) => new Date(iso).getFullYear()
-const titleOf = (name) => name.replace(/[-_]+/g, ' ')
-const monthOf = (iso) => new Date(iso).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+// ---------- proyek ----------
+const language = ref('')
+const languages = computed(() => [...new Set(projects.value.map((p) => p.languages[0]?.name).filter(Boolean))])
+const shown = computed(() => projects.value.filter((p) => !language.value || p.languages.some((l) => l.name === language.value)))
+const opened = ref(-1)
+/** Lebar kartu dalam enam kolom; setiap baris selalu penuh berapa pun jumlah proyeknya. */
+function spans(n) {
+  const rows = [[], [6], [3, 3], [2, 2, 2], [4, 2, 2, 4], [4, 2, 2, 2, 2], [4, 2, 2, 4, 3, 3]]
+  return n < rows.length ? rows[n] : [...rows[5], ...spans(n - 5)]
+}
+const layout = computed(() => spans(shown.value.length))
+const SPAN = { 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4', 6: 'lg:col-span-6' }
 
-// Backend mengirim yang terbaru lebih dulu.
-const years = computed(() => {
-  const groups = new Map()
-  for (const p of projects.value) {
-    const year = yearOf(p.created_at)
-    groups.set(year, [...(groups.get(year) ?? []), p])
-  }
-  return [...groups].map(([year, items]) => ({ year, items }))
+// ---------- pembuka ----------
+const role = ref(0)
+let timer = 0
+watch(moving, (on) => {
+  clearInterval(timer)
+  if (on) timer = setInterval(() => (role.value = (role.value + 1) % peran.length), 3200)
+}, { immediate: true })
+
+const open = ref(0) // bidang yang sedang dibuka
+onMounted(() => {
+  document.documentElement.classList.add('gulir-halus')
+  load()
 })
-// Hanya bahasa utama tiap proyek (yang pertama dari GitHub); HTML atau Dockerfile sampingan tidak dihitung.
-const languages = computed(() => {
-  const names = new Set(projects.value.map((p) => p.languages[0]?.name).filter(Boolean))
-  return new Intl.ListFormat('id').format(names)
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  document.documentElement.classList.remove('gulir-halus')
 })
-const since = computed(() => Math.min(...projects.value.map((p) => yearOf(p.created_at))))
-
-const focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400'
-const link = `rounded font-medium text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline ${focus}`
+const heading = 'text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl'
+const wrap = 'mx-auto max-w-6xl px-5 sm:px-8'
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-950">
-    <header class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-      <p class="font-bold tracking-tight text-white">Multifunction APP</p>
-      <router-link
-        :to="auth.isAuthenticated ? '/dashboard' : '/login'"
-        class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-        :class="focus"
-      >
-        {{ auth.isAuthenticated ? 'Buka dashboard' : 'Masuk' }}
-      </router-link>
+  <div id="atas" class="beranda" :class="{ diam: !moving }">
+    <header class="sticky top-0 z-20 border-b border-[#2f3549]/70 bg-[#16161e]/90 backdrop-blur">
+      <div class="flex items-center justify-between gap-4 py-3" :class="wrap">
+        <a href="#atas" class="flex items-center gap-3 text-lg font-bold text-white">
+          <img v-if="profile" :src="profile.avatar" alt="" width="36" height="36" class="size-9 rounded-full" />{{ name }}
+        </a>
+        <nav class="flex items-center gap-7 text-sm font-medium text-[#c0caf5]" aria-label="Utama">
+          <a href="#proyek" class="menu">Proyek</a>
+          <a href="#keahlian" class="menu">Keahlian</a>
+          <a v-if="activity" href="#aktivitas" class="menu">Aktivitas</a>
+          <a href="#kontak" class="menu">Kontak</a>
+          <router-link :to="auth.isAuthenticated ? '/dashboard' : '/login'" class="rounded-full border border-[#3b4261] px-5 py-2.5 font-semibold text-white transition hover:border-[#7aa2f7] hover:bg-[#24283b]">
+            {{ auth.isAuthenticated ? 'Buka dashboard' : 'Masuk' }}
+          </router-link>
+        </nav>
+      </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
-      <section class="border-b border-slate-800 pb-12 pt-10 sm:pb-16 sm:pt-16">
-        <img v-if="profile" :src="profile.avatar" alt="" width="72" height="72" class="mb-6 size-18 rounded-full border border-slate-700" />
-        <h1 class="max-w-2xl text-balance text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl sm:leading-tight">
-          Aplikasi yang sudah dibuat{{ profile ? ` ${profile.name}` : '' }}
-        </h1>
-        <p v-if="projects.length" class="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-          {{ projects.length }} proyek pilihan sejak {{ since }}<template v-if="languages">, terutama dengan {{ languages }}</template>.
-        </p>
-        <p v-if="profile" class="mt-4"><a :href="profile.url" target="_blank" rel="noopener" :class="link">Lihat profil GitHub</a></p>
+    <main>
+      <section class="relative overflow-hidden lg:min-h-[min(46rem,calc(100svh-4.5rem))]">
+        <NetworkField class="jaringan" />
+        <div class="relative flex w-full flex-col justify-center pb-6 pt-14 sm:pt-20 lg:pointer-events-none lg:min-h-[inherit] lg:py-16" :class="wrap">
+          <h1 class="text-balance text-5xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-7xl lg:max-w-[9em] lg:text-8xl">Halo, saya {{ name }}.</h1>
+          <p class="sr-only">{{ peran.join('. ') }}.</p>
+          <p class="relative mt-6 h-[1.4em] text-xl font-semibold text-[#ff9e64] sm:text-3xl" aria-hidden="true">
+            <Transition name="peran"><span :key="role" class="absolute inset-x-0 top-0 whitespace-nowrap">{{ peran[role] }}</span></Transition>
+          </p>
+          <p class="mt-5 max-w-md text-lg leading-relaxed text-[#c0caf5]">Saya membangun aplikasi dari database sampai tampilan, lalu menjalankannya di server sendiri.</p>
+          <p class="pointer-events-auto mt-8 flex flex-wrap gap-3">
+            <a href="#proyek" class="rounded-full bg-[#7aa2f7] px-6 py-3.5 font-semibold text-[#16161e] transition hover:bg-[#9dbbff]">Lihat proyek</a>
+            <a href="#kontak" class="rounded-full border border-[#565f89] bg-[#16161e]/70 px-6 py-3.5 font-semibold text-white transition hover:border-[#7aa2f7]">Hubungi saya</a>
+          </p>
+        </div>
+        <button type="button" class="absolute bottom-4 right-5 z-10 rounded-full border border-[#3b4261] bg-[#16161e]/80 px-4 py-2 text-sm text-[#c0caf5] transition hover:border-[#7aa2f7] sm:right-8" @click="moving = !moving">{{ moving ? 'Jeda animasi' : 'Jalankan animasi' }}</button>
       </section>
 
-      <p v-if="state === 'loading'" class="py-16 text-slate-400" role="status">Memuat proyek…</p>
-      <div v-else-if="state === 'error'" class="py-16 text-slate-300" role="alert">
-        <p>Daftar proyek tidak bisa dimuat.</p>
-        <button type="button" class="mt-3" :class="link" @click="load">Coba lagi</button>
-      </div>
-      <p v-else-if="!projects.length" class="py-16 text-slate-400">Belum ada proyek yang ditampilkan.</p>
+      <section id="proyek" class="scroll-mt-20 pt-20 sm:pt-28" :class="wrap">
+        <div v-muncul class="flex flex-wrap items-end justify-between gap-6">
+          <h2 :class="heading">Proyek pilihan</h2>
+          <div v-if="languages.length > 1" class="flex flex-wrap gap-2" role="group" aria-label="Saring proyek menurut bahasa">
+            <button v-for="l in ['', ...languages]" :key="l" type="button" class="saring" :aria-pressed="language === l" @click="language = l">{{ l || 'Semua' }}</button>
+          </div>
+        </div>
+        <div v-if="state === 'loading'" class="mt-10 grid gap-5 lg:grid-cols-6" role="status">
+          <span class="sr-only">Memuat proyek…</span>
+          <span v-for="(s, i) in spans(5)" :key="i" class="h-96 animate-pulse rounded-[1.25rem] bg-[#1a1b26]" :class="SPAN[s]"></span>
+        </div>
+        <div v-else-if="state === 'error'" class="mt-10 text-[#c0caf5]" role="alert">
+          <p>Daftar proyek tidak bisa dimuat.</p>
+          <button type="button" class="saring mt-4" @click="load">Coba lagi</button>
+        </div>
+        <p v-else-if="!projects.length" class="mt-10 text-[#a9b1d6]">Belum ada proyek yang ditampilkan.</p>
+        <TransitionGroup v-else tag="ul" name="susun" class="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          <li v-for="(p, i) in shown" :key="p.name + p.created_at" :class="[SPAN[layout[i]], { 'sm:col-span-2': i === 0 && shown.length % 2 }]">
+            <div v-muncul="(i % 3) * 90" class="h-full"><ProjectCard :project="p" :wide="layout[i] > 2" @open="opened = i" /></div>
+          </li>
+        </TransitionGroup>
+        <ProjectDialog v-model="opened" :projects="shown" />
+      </section>
 
-      <section v-for="group in years" v-else :key="group.year" class="grid gap-x-10 border-b border-slate-800 py-10 last:border-0 md:grid-cols-[7rem_1fr]">
-        <h2 class="mb-6 text-2xl font-bold tabular-nums text-slate-400 md:sticky md:top-8 md:mb-0 md:self-start">{{ group.year }}</h2>
-        <ul class="space-y-10">
-          <li v-for="p in group.items" :key="p.name + p.created_at">
-            <h3 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-white">
-              <span class="break-words [overflow-wrap:anywhere]">{{ titleOf(p.name) }}</span>
-              <span v-if="p.private" class="rounded-full border border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-300">Kode tertutup</span>
+      <section class="pt-28 sm:pt-36" :class="wrap">
+        <h2 v-muncul :class="heading">Yang saya kerjakan</h2>
+        <ul v-muncul class="mt-10 border-t border-[#2f3549]">
+          <li v-for="(b, i) in bidang" :key="b.judul" class="bidang border-b border-[#2f3549]" :class="{ buka: open === i }">
+            <h3>
+              <button type="button" class="flex w-full items-center justify-between gap-6 py-6 text-left text-2xl font-bold tracking-tight transition-colors sm:text-4xl" :class="open === i ? 'text-[#ff9e64]' : 'text-[#a9b1d6] hover:text-white'" :aria-expanded="open === i" :aria-controls="`bidang-${i}`" @click="open = open === i ? -1 : i">
+                {{ b.judul }}
+                <svg class="tanda size-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
             </h3>
-            <p v-if="p.description" class="mt-2 max-w-2xl leading-relaxed text-slate-300">{{ p.description }}</p>
-            <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-400">
-              <span v-for="l in p.languages" :key="l.name" class="inline-flex items-center gap-1.5">
-                <span class="size-2.5 rounded-full ring-1 ring-white/20" :style="{ background: l.color ?? '#94a3b8' }" aria-hidden="true"></span>{{ l.name }}
-              </span>
-              <span>Terakhir diperbarui {{ monthOf(p.updated_at) }}</span>
-            </p>
-            <p v-if="p.url || p.homepage" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              <a v-if="p.homepage" :href="p.homepage" target="_blank" rel="noopener" :class="link" :aria-label="`Buka aplikasi ${titleOf(p.name)}`">Buka aplikasi</a>
-              <a v-if="p.url" :href="p.url" target="_blank" rel="noopener" :class="link" :aria-label="`Lihat kode ${titleOf(p.name)}`">Lihat kode</a>
-            </p>
+            <div :id="`bidang-${i}`" class="laci" :inert="open !== i">
+              <div class="overflow-hidden">
+                <div class="flex flex-col gap-6 pb-8 sm:flex-row sm:items-center sm:justify-between">
+                  <p class="max-w-xl text-lg leading-relaxed text-[#c0caf5]">{{ b.isi }}</p>
+                  <ul class="flex gap-5">
+                    <li v-for="(t, j) in b.alat" :key="t.name" class="ikon" :style="{ color: t.color, transitionDelay: `${open === i ? 120 + j * 60 : 0}ms` }"><svg viewBox="0 0 24 24" class="size-8 sm:size-9" fill="currentColor" role="img" :aria-label="t.name"><title>{{ t.name }}</title><path :d="t.path" /></svg></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </li>
         </ul>
       </section>
+
+      <section id="keahlian" class="scroll-mt-20 pt-28 sm:pt-36" :class="wrap">
+        <h2 v-muncul class="mb-8" :class="heading">Bahasa dan alat</h2>
+        <div v-muncul><ToolWall /></div>
+      </section>
+
+      <section v-if="activity" id="aktivitas" class="scroll-mt-20 pt-28 sm:pt-36" :class="wrap">
+        <h2 v-muncul class="mb-10" :class="heading">Aktivitas di GitHub</h2>
+        <div v-muncul><ActivityMap :activity="activity" :profile="profile" /></div>
+      </section>
     </main>
+
+    <HomeFooter :avatar="profile?.avatar" :name="name" />
   </div>
 </template>
+
+<style>
+/* Warna mengikuti profil GitHub (Tokyo Night). Berlaku hanya di halaman depan. */
+.gulir-halus { scroll-behavior: smooth; }
+.beranda { min-height: 100%; overflow-x: clip; background: #16161e; color: #c0caf5; font-family: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; }
+.beranda :is(a, button, [tabindex]):focus-visible { outline: 3px solid #7dcfff; outline-offset: 3px; }
+.beranda footer :is(a, button):focus-visible { outline-color: #16161e; }
+.beranda .saring { min-height: 2.75rem; border: 1px solid #3b4261; border-radius: 99px; padding: 0.5rem 1.1rem; font-size: 0.875rem; font-weight: 600; color: #c0caf5; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.beranda .saring:hover { border-color: #7aa2f7; color: #fff; }
+.beranda .saring[aria-pressed='true'] { border-color: #c0caf5; background: #c0caf5; color: #16161e; }
+.beranda .menu { position: relative; display: none; padding: 0.5rem 0; }
+.beranda .menu::after { content: ''; position: absolute; inset: auto 0 0.25rem; height: 2px; background: #ff9e64; transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+.beranda .menu:hover::after { transform: none; }
+@media (min-width: 48rem) { .beranda .menu { display: block; } }
+
+/* HP: jaringan di bawah teks. Layar lebar: di belakang, memudar ke arah teks. */
+.beranda .jaringan { position: relative; height: 19rem; margin-bottom: 3.5rem; }
+.beranda section:has(> .jaringan) { display: flex; flex-direction: column-reverse; }
+@media (min-width: 64rem) {
+  .beranda section:has(> .jaringan) { display: block; }
+  .beranda .jaringan { position: absolute; inset: 0 0 0 38%; height: auto; margin: 0; mask-image: linear-gradient(to right, transparent, #000 26%); }
+}
+
+.beranda .muncul { opacity: 0; transform: translateY(28px); }
+.beranda .muncul.tampak { opacity: 1; transform: none; transition: opacity 0.7s var(--jeda), transform 0.7s var(--jeda) cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.peran-enter-active, .peran-leave-active { transition: opacity 0.45s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.peran-enter-from { opacity: 0; transform: translateY(0.7em); }
+.peran-leave-to { opacity: 0; transform: translateY(-0.7em); }
+.susun-move, .susun-enter-active { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s; }
+.susun-enter-from { opacity: 0; transform: scale(0.94); }
+.susun-leave-active { position: absolute; visibility: hidden; }
+
+.bidang .laci { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.bidang.buka .laci { grid-template-rows: 1fr; }
+.bidang .tanda { transition: transform 0.4s; }
+.bidang.buka .tanda { transform: rotate(45deg); }
+.bidang .ikon { opacity: 0; transform: translateY(14px) scale(0.7); transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.bidang.buka .ikon { opacity: 1; transform: none; }
+
+.diam * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gulir-halus { scroll-behavior: auto; }
+  .beranda *, .beranda *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
+</style>
