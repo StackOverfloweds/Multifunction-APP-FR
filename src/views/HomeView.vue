@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import '@fontsource-variable/bricolage-grotesque'
 import { apiFetch } from '@/api/rest'
 import { useAuthStore } from '@/stores/auth'
-import { bidang, nama, pelengkap, peran } from '@/data/profil'
+import { bidang, deskripsi, nama, peran } from '@/data/profil'
 import { moving, vMuncul } from '@/composables/useMotion'
 import NetworkField from '@/components/home/NetworkField.vue'
 import ProjectCard from '@/components/home/ProjectCard.vue'
@@ -33,12 +33,12 @@ async function load() {
     const data = await response.json()
     profile.value = data.profile
     activity.value = data.activity ?? null
-    // Yang sudah berisi kode lebih dulu; dalam tiap kelompok urutannya tetap dari yang terbaru.
+    // Yang sudah berisi kode lebih dulu; selebihnya mengikuti urutan bintang di GitHub.
     projects.value = data.projects
       .map((p) => ({
         ...p,
-        title: p.name.replace(/[-_]+/g, ' '),
-        description: p.description || pelengkap[p.name]?.deskripsi || '',
+        title: p.name.replace(/[-_]+/g, ' ').replace(/(^| )[a-z]/g, (c) => c.toUpperCase()).replace(/\bApi\b/, 'API'),
+        description: p.description || deskripsi[p.name] || '',
         color: p.languages[0]?.color ?? '#bb9af7',
         year: new Date(p.created_at).getFullYear(),
       }))
@@ -52,7 +52,10 @@ async function load() {
 // ---------- proyek ----------
 const language = ref('')
 const languages = computed(() => [...new Set(projects.value.map((p) => p.languages[0]?.name).filter(Boolean))])
-const shown = computed(() => projects.value.filter((p) => !language.value || p.languages.some((l) => l.name === language.value)))
+const matching = computed(() => projects.value.filter((p) => !language.value || p.languages[0]?.name === language.value))
+const FIRST = 10 // dua susunan penuh; sisanya dibuka lewat tombol
+const all = ref(false)
+const shown = computed(() => (all.value ? matching.value : matching.value.slice(0, FIRST)))
 const opened = ref(-1)
 /** Lebar kartu dalam enam kolom; setiap baris selalu penuh berapa pun jumlah proyeknya. */
 function spans(n) {
@@ -138,9 +141,12 @@ const wrap = 'mx-auto max-w-6xl px-5 sm:px-8'
         <p v-else-if="!projects.length" class="mt-10 text-[#a9b1d6]">Belum ada proyek yang ditampilkan.</p>
         <TransitionGroup v-else tag="ul" name="susun" class="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           <li v-for="(p, i) in shown" :key="p.name + p.created_at" :class="[SPAN[layout[i]], { 'sm:col-span-2': i === 0 && shown.length % 2 }]">
-            <div v-muncul="(i % 3) * 90" class="h-full"><ProjectCard :project="p" :wide="layout[i] > 2" @open="opened = i" /></div>
+            <div v-muncul="(i % 5) * 70" class="h-full"><ProjectCard :project="p" :wide="layout[i] > 2" @open="opened = i" /></div>
           </li>
         </TransitionGroup>
+        <p v-if="matching.length > FIRST" class="mt-8 text-center">
+          <button type="button" class="saring" :aria-expanded="all" @click="all = !all">{{ all ? 'Tampilkan lebih sedikit' : `Tampilkan semua ${matching.length} proyek` }}</button>
+        </p>
         <ProjectDialog v-model="opened" :projects="shown" />
       </section>
 

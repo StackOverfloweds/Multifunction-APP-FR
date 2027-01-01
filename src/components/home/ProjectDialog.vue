@@ -24,7 +24,7 @@ const round = 'grid size-11 place-items-center rounded-full border border-[#3b42
   <dialog ref="dialog" class="rincian" aria-labelledby="judul-rincian" :style="{ '--warna': shown?.color }" @close="index = -1" @click.self="index = -1" @keydown.left="go(-1)" @keydown.right="go(1)">
     <div v-if="shown" class="flex max-h-[90dvh] flex-col">
       <div class="overflow-y-auto">
-        <div class="gambar h-44 sm:h-60"><ProjectArt :key="shown.name" :name="shown.name" /></div>
+        <div class="gambar h-44 sm:h-60"><ProjectArt :key="shown.name" :name="shown.name" :about="shown.description" /></div>
         <div class="p-6 sm:p-8" aria-live="polite">
           <h2 id="judul-rincian" class="text-2xl font-bold leading-tight text-white [overflow-wrap:anywhere] sm:text-3xl">{{ shown.title }}</h2>
           <p class="mt-3 max-w-prose leading-relaxed text-[#c0caf5]">{{ shown.description || 'Belum ada deskripsi untuk proyek ini.' }}</p>
@@ -33,7 +33,7 @@ const round = 'grid size-11 place-items-center rounded-full border border-[#3b42
             <div><dt class="text-[#a9b1d6]">Dibuat</dt><dd class="mt-0.5 font-medium text-white">{{ date(shown.created_at) }}</dd></div>
             <div><dt class="text-[#a9b1d6]">Terakhir diperbarui</dt><dd class="mt-0.5 font-medium text-white">{{ date(shown.updated_at) }}</dd></div>
           </dl>
-          <p v-if="shown.private" class="mt-5 text-sm text-[#ff9e64]">Kode proyek ini tertutup.</p>
+          <p v-if="shown.private" class="mt-5 text-sm text-[#ff9e64]">Kode proyek ini tertutup, jadi hanya ringkasannya yang ditampilkan.</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-3 border-t border-[#2f3549] bg-[#1a1b26] px-6 py-4 sm:px-8">
