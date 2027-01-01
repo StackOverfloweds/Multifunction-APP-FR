@@ -406,6 +406,11 @@ dibutuhkan. Pengaturan nginx, pemasangan pertama, dan peta semua layanan ada di 
 
 Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets server sudah diisi.
 
+## Halaman Depan
+
+`/` terbuka tanpa login dan menampilkan proyek dari GitHub. Menambah atau menghapus proyek cukup lewat pin di profil GitHub
+(repo publik) atau topik `portfolio` (repo private); kodenya tidak perlu diubah. Lihat README backend.
+
 ## Kelola Pengguna
 
 Pendaftaran umum ditutup; akun baru dibuat admin di halaman ini.

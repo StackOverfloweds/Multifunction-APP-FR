@@ -4,7 +4,8 @@ import { useAuthStore } from '@/stores/auth'
 const routes = [
   {
     path: '/',
-    redirect: '/dashboard',
+    name: 'home',
+    component: () => import('@/views/HomeView.vue'),
   },
   {
     path: '/login',
@@ -54,7 +55,7 @@ const routes = [
     component: () => import('@/views/ProfileView.vue'),
     meta: { requiresAuth: true },
   },
-  { path: '/:rest(.*)*', redirect: '/dashboard' },
+  { path: '/:rest(.*)*', redirect: '/' },
 ]
 
 const router = createRouter({
