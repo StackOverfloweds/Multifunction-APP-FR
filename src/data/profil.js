@@ -41,17 +41,28 @@ export const bidang = [
   { judul: 'Server sendiri', isi: 'Server Linux yang dirawat sendiri, dari Nginx sampai jalur aman ke internet. Halaman ini berjalan di sana.', alat: pilih('Linux', 'NGINX', 'Docker', 'Tailscale', 'Cloudflare') },
 ]
 
-/**
- * Pelengkap per proyek, dipakai hanya bila ada. Deskripsi dari GitHub selalu didahulukan.
- * gambar: radar, peringkat, jaringan, lapis, halaman. Tanpa ini gambarnya dipilih dari nama proyek.
- */
-export const pelengkap = {
-  NetScope: { gambar: 'radar', deskripsi: 'Aplikasi desktop untuk menemukan perangkat, memetakan topologi, dan memantau jaringan. Masih tahap perancangan.' },
-  'MAUT-PhoneRank': { gambar: 'peringkat', deskripsi: 'Sistem pendukung keputusan yang memeringkat ponsel gaming dengan metode Multi-Attribute Utility Theory.' },
-  'ONE_SIM_PUBS-SUBS': { gambar: 'jaringan' },
-  MicroCloudOps: { gambar: 'lapis' },
-  'SupervisiTK-SantaLusia-Guide': { gambar: 'halaman' },
+/** Deskripsi cadangan untuk repo publik yang belum punya deskripsi di GitHub. Deskripsi dari GitHub selalu didahulukan. */
+export const deskripsi = {
+  NetScope: 'Aplikasi desktop untuk menemukan perangkat, memetakan topologi, dan memantau jaringan. Masih tahap perancangan.',
+  'MAUT-PhoneRank': 'Sistem pendukung keputusan yang memeringkat ponsel gaming dengan metode Multi-Attribute Utility Theory.',
+  'REACT-PHONE_RANK': 'Tampilan React untuk katalog ponsel yang datanya diambil dari API.',
+  'goolang-live-chat': 'Aplikasi chat langsung dengan Go, lengkap dengan login JWT dan pembatalan token.',
+  'Multifunction-APP': 'Backend Laravel untuk penyimpanan file, percakapan AI, pemantauan server, dan kelola pengguna.',
+  'Multifunction-APP-FR': 'Tampilan Vue untuk Multifunction APP, termasuk halaman yang sedang Anda buka ini.',
 }
+
+/** Gambar kartu dipilih dari kata pertama yang cocok di nama dan deskripsi; selain itu dari nama proyeknya. */
+export const gambar = [
+  ['radar', /netscope|memantau jaringan/],
+  ['grafik', /trading|indodax|crypto/],
+  ['peta', /tata ruang|webgis|spasial|peta 2d|\bgis\b/],
+  ['obrolan', /chat|gemini|percakapan/],
+  ['ponsel', /android|ponsel|phone|wallpaper|mobile/],
+  ['peringkat', /beban|load ?test|kapasitas|kasir|ranking/],
+  ['jaringan', /jaringan|network|dtn|subscribe/],
+  ['lapis', /infra|gateway|service|docker|nginx|backend|\bapi\b/],
+  ['halaman', /frontend|dashboard|tampilan|guide|web|book/],
+]
 
 const sosial = (icon, url, name = icon.title) => ({ name, url, path: icon.path })
 export const tautan = {

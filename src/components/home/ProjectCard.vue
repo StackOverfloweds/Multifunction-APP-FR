@@ -30,7 +30,7 @@ function rest() {
 <template>
   <article ref="card" class="kartu group" :style="{ '--warna': project.color }" @pointermove="tilt" @pointerleave="rest">
     <div class="isi">
-      <div class="gambar" :class="wide ? 'h-44 sm:h-56' : 'h-44'"><ProjectArt :name="project.name" /></div>
+      <div class="gambar" :class="wide ? 'h-44 sm:h-56' : 'h-44'"><ProjectArt :name="project.name" :about="project.description" /></div>
       <div class="flex flex-1 flex-col p-5 sm:p-6">
         <h3 class="text-xl font-semibold leading-snug text-white" :class="{ 'sm:text-2xl': wide }">
           <!-- Tombol menutupi seluruh kartu, jadi klik di mana pun membuka rincian. -->
