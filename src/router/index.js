@@ -13,12 +13,6 @@ const routes = [
     meta: { guestOnly: true },
   },
   {
-    path: '/register',
-    name: 'register',
-    component: () => import('@/views/auth/RegisterView.vue'),
-    meta: { guestOnly: true },
-  },
-  {
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
@@ -72,7 +66,7 @@ const router = createRouter({
  * Guard global: satu tempat yang menentukan siapa boleh ke mana,
  * dipakai untuk SEMUA rute (bukan dicek manual di tiap komponen).
  * - requiresAuth  -> wajib login, kalau tidak lempar ke /login.
- * - guestOnly     -> khusus tamu (login/register), kalau sudah login
+ * - guestOnly     -> khusus tamu (login), kalau sudah login
  *                    lempar ke /dashboard supaya tidak bolak-balik.
  */
 router.beforeEach((to) => {
