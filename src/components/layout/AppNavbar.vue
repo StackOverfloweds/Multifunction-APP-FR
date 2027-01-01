@@ -15,6 +15,7 @@ const links = computed(() => [
   { to: '/storage', label: 'Storage' },
   { to: '/ai-engineer', label: 'AI' },
   { to: '/server-metrics', label: 'Server' },
+  ...(authStore.isAdmin ? [{ to: '/users', label: 'Pengguna' }] : []),
   ...(authStore.canTrade ? [{ to: '/trading', label: 'Trading' }] : []),
 ])
 
@@ -42,7 +43,7 @@ const userMenuOpen = ref(false)
           </router-link>
 
           <!-- Navigation Links -->
-          <div class="hidden items-center space-x-1 md:-my-px md:ms-8 md:flex">
+          <div class="hidden items-center space-x-1 lg:-my-px lg:ms-8 lg:flex">
             <router-link
               to="/dashboard"
               class="group inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-slate-800/70 hover:text-white"
@@ -66,7 +67,7 @@ const userMenuOpen = ref(false)
         </div>
 
         <!-- Settings Dropdown -->
-        <div class="relative hidden md:ms-6 md:flex md:items-center">
+        <div class="relative hidden lg:ms-6 lg:flex lg:items-center">
           <button
             type="button"
             class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/40 px-3 py-2 text-sm font-medium leading-4 text-slate-300 transition-all duration-200 hover:border-slate-600 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
@@ -110,7 +111,7 @@ const userMenuOpen = ref(false)
         </div>
 
         <!-- Hamburger -->
-        <div class="-me-2 flex items-center md:hidden">
+        <div class="-me-2 flex items-center lg:hidden">
           <button
             class="inline-flex items-center justify-center rounded-xl p-2.5 text-slate-400 transition-all duration-200 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             @click="mobileOpen = !mobileOpen"
@@ -125,7 +126,7 @@ const userMenuOpen = ref(false)
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div v-if="mobileOpen" class="border-t border-slate-800/80 bg-[#1e293b] md:hidden">
+    <div v-if="mobileOpen" class="border-t border-slate-800/80 bg-[#1e293b] lg:hidden">
       <div class="space-y-1 px-3 pb-3 pt-2">
         <router-link
           to="/dashboard"

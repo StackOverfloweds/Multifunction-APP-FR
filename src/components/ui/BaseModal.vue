@@ -22,7 +22,7 @@ defineEmits(['update:modelValue'])
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
         @click.self="$emit('update:modelValue', false)"
       >
-        <div class="w-full space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6" :class="maxWidth">
+        <div class="max-h-[90dvh] w-full space-y-4 overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6" :class="maxWidth">
           <slot />
         </div>
       </div>
