@@ -88,6 +88,12 @@ router.beforeEach((to) => {
   return true
 })
 
+// Halaman depan memakai judul dari index.html; selebihnya nama aplikasinya.
+const homeTitle = document.title
+router.afterEach((to) => {
+  document.title = to.name === 'home' ? homeTitle : 'Multifunction APP'
+})
+
 // Tab yang terbuka saat rilis baru dipasang masih meminta file versi lama.
 window.addEventListener('vite:preloadError', () => window.location.reload())
 
