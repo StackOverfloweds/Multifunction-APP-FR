@@ -84,14 +84,6 @@ function handleSubmit() {
       <BaseButton type="submit" :loading="loginLoading">Sign In</BaseButton>
     </form>
 
-    <!-- Register -->
-    <div class="mt-7 border-t border-slate-700/50 pt-6 text-center">
-      <p class="text-sm text-slate-400">
-        Don't have an account?
-        <router-link to="/register" class="font-semibold text-indigo-400 transition hover:text-indigo-300">
-          Create an account
-        </router-link>
-      </p>
-    </div>
+    <p class="mt-7 border-t border-slate-700/50 pt-6 text-center text-sm text-slate-400">Belum punya akun? Minta admin membuatkannya.</p>
   </GuestLayout>
 </template>

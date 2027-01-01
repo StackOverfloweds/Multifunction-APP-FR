@@ -5,7 +5,7 @@ import { ref, computed } from 'vue'
  * Padanan Vue dari resources/views/components/text-input.blade.php,
  * digabung dengan pola icon + toggle password yang ada di
  * resources/views/auth/login.blade.php supaya dipakai ulang di
- * LoginView, RegisterView, dan form lain nantinya (mis. ProfileView)
+ * LoginView dan form lain (mis. ProfileView)
  * tanpa menulis ulang markup input setiap saat.
  */
 const props = defineProps({

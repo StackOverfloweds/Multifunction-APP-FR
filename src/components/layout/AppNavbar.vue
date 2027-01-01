@@ -5,7 +5,7 @@ import { useAuth } from '@/composables/useAuth'
 
 /**
  * Padanan Vue dari resources/views/layouts/navigation.blade.php.
- * Memakai composable useAuth() yang sama dipakai LoginView/RegisterView
+ * Memakai composable useAuth() yang sama dipakai LoginView
  * untuk aksi logout, supaya perilakunya konsisten di seluruh app.
  */
 const authStore = useAuthStore()
