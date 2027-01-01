@@ -18,7 +18,7 @@
       <div class="w-full max-w-md">
         <!-- Brand -->
         <div class="mb-8 text-center">
-          <router-link to="/login" class="group inline-flex flex-col items-center">
+          <router-link to="/" class="group inline-flex flex-col items-center">
             <div
               class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25 transition duration-300 group-hover:scale-105 group-hover:shadow-indigo-500/40"
             >
