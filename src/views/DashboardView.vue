@@ -52,10 +52,9 @@ const modules = [
     badgeText: 'ADMIN ONLY',
     title: 'User Management',
     description:
-      'Pengelolaan hierarki hak akses pengguna (Super Admin, Admin, & User) serta kontrol otentikasi.',
-    footerText: 'Segera hadir',
+      'Tambah akun, atur peran, ganti password, serta nonaktifkan atau hapus akun pengguna.',
+    footerText: 'Kelola Pengguna',
     adminOnly: true,
-    disabled: true,
   },
   {
     key: 'trading',
