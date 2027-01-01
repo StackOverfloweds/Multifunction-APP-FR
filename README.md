@@ -406,6 +406,11 @@ dibutuhkan. Pengaturan nginx, pemasangan pertama, dan peta semua layanan ada di 
 
 Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets server sudah diisi.
 
+## Kelola Pengguna
+
+Halaman `/users` tampil untuk admin dan super admin. Siapa boleh mengubah siapa ditentukan backend lewat field
+`manageable`; halaman ini hanya mengikutinya.
+
 ## Bot Trading
 
 Halaman `/trading` (khusus super admin dengan username `TRADING_USERNAME` di backend) menampilkan dashboard dari repo
