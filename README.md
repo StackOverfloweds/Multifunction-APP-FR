@@ -410,10 +410,9 @@ Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets serv
 
 `/` terbuka untuk umum: pembuka dengan jaringan interaktif, kartu proyek, bidang kerja, alat, kalender aktivitas, dan footer identitas.
 
-- **Proyek dan aktivitas** datang dari GitHub lewat `GET /api/portfolio`. Pin repo di profil GitHub untuk menampilkannya; repo private
-  memakai topik `portfolio` (lihat README backend).
-- **Peran, alat, bidang kerja, dan tautan** diatur di `src/data/profil.js`. Di sana juga ada deskripsi cadangan dan gambar per proyek;
-  deskripsi dari GitHub selalu didahulukan.
+- **Proyek dan aktivitas** datang dari GitHub lewat `GET /api/portfolio`. Beri bintang pada repo sendiri untuk menampilkannya, cabut
+  untuk menghapusnya; ini juga berlaku untuk repo private, yang tampil tanpa tautan kode.
+- **Peran, alat, bidang kerja, tautan, deskripsi cadangan, dan pemilihan gambar kartu** diatur di `src/data/profil.js`.
 - Komponennya di `src/components/home`. Animasi berhenti bila perangkat meminta gerak dikurangi, dan bisa dijeda pengunjung.
 
 ## Kelola Pengguna
