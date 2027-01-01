@@ -53,20 +53,28 @@ const dateOf = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeri
 
 // ---- Dialog: create | edit | password | active | delete ----
 const dialog = reactive({ open: false, kind: '', user: null, error: '', busy: false })
-const form = reactive({ username: '', email: '', role: 'USER', password: '' })
+const form = reactive({ username: '', email: '', role: 'USER', password: '', myPassword: '' })
 const grantable = computed(() => (auth.isSuperAdmin ? ['USER', 'ADMIN', 'SUPER_ADMIN'] : ['USER']))
 
+// Aturannya ada di backend (UserMutator::confirm); di sini hanya menentukan kapan kolomnya tampil.
+const needsMyPassword = computed(
+  () =>
+    ['password', 'delete'].includes(dialog.kind) ||
+    (dialog.kind === 'create' && form.role !== 'USER') ||
+    (dialog.kind === 'edit' && form.role !== dialog.user.role),
+)
+
 function show(kind, user = null) {
-  Object.assign(form, { username: user?.username ?? '', email: user?.email ?? '', role: user?.role ?? 'USER', password: '' })
+  Object.assign(form, { username: user?.username ?? '', email: user?.email ?? '', role: user?.role ?? 'USER', password: '', myPassword: '' })
   Object.assign(dialog, { open: true, kind, user, error: '', busy: false })
 }
 
 const ACTIONS = {
   create: () => [CREATE_USER_MUTATION, { ...form, email: form.email || null }, `Akun ${form.username} dibuat.`],
-  edit: (u) => [UPDATE_USER_MUTATION, { id: u.id, username: form.username, email: form.email || null, role: form.role }, 'Perubahan disimpan.'],
-  password: (u) => [RESET_USER_PASSWORD_MUTATION, { id: u.id, password: form.password }, `Password ${u.username} diganti.`],
+  edit: (u) => [UPDATE_USER_MUTATION, { id: u.id, username: form.username, email: form.email || null, role: form.role, myPassword: form.myPassword }, 'Perubahan disimpan.'],
+  password: (u) => [RESET_USER_PASSWORD_MUTATION, { id: u.id, password: form.password, myPassword: form.myPassword }, `Password ${u.username} diganti.`],
   active: (u) => [SET_USER_ACTIVE_MUTATION, { id: u.id, active: u.disabled }, `Akun ${u.username} ${u.disabled ? 'diaktifkan' : 'dinonaktifkan'}.`],
-  delete: (u) => [DELETE_USER_MUTATION, { id: u.id, password: form.password }, `Akun ${u.username} dihapus.`],
+  delete: (u) => [DELETE_USER_MUTATION, { id: u.id, password: form.myPassword }, `Akun ${u.username} dihapus.`],
 }
 
 async function submit() {
@@ -190,8 +198,9 @@ const neutral = `${small} bg-slate-800 text-slate-200 hover:bg-slate-700`
           <p class="text-sm text-slate-400">
             {{ dialog.user.filesCount }} file, semua folder, dan percakapannya ikut terhapus dan tidak bisa dikembalikan. Nonaktifkan saja bila datanya masih diperlukan.
           </p>
-          <BaseInput id="my-password" v-model="form.password" type="password" label="Password Anda" autocomplete="current-password" required />
         </template>
+
+        <BaseInput v-if="needsMyPassword" id="my-password" v-model="form.myPassword" type="password" label="Password Anda" autocomplete="current-password" required />
 
         <AlertBanner v-if="dialog.error" variant="error" role="alert">{{ dialog.error }}</AlertBanner>
         <div class="flex gap-3 pt-1">

@@ -29,8 +29,8 @@ export const USERS_QUERY = gql`
 
 export const CREATE_USER_MUTATION = gql`
   ${MANAGED_USER_FIELDS}
-  mutation CreateUser($username: String!, $email: String, $role: UserRole!, $password: String!) {
-    createUser(username: $username, email: $email, role: $role, password: $password) {
+  mutation CreateUser($username: String!, $email: String, $role: UserRole!, $password: String!, $myPassword: String) {
+    createUser(username: $username, email: $email, role: $role, password: $password, myPassword: $myPassword) {
       ...ManagedUserFields
     }
   }
@@ -38,16 +38,16 @@ export const CREATE_USER_MUTATION = gql`
 
 export const UPDATE_USER_MUTATION = gql`
   ${MANAGED_USER_FIELDS}
-  mutation UpdateUser($id: ID!, $username: String!, $email: String, $role: UserRole!) {
-    updateUser(id: $id, username: $username, email: $email, role: $role) {
+  mutation UpdateUser($id: ID!, $username: String!, $email: String, $role: UserRole!, $myPassword: String) {
+    updateUser(id: $id, username: $username, email: $email, role: $role, myPassword: $myPassword) {
       ...ManagedUserFields
     }
   }
 `
 
 export const RESET_USER_PASSWORD_MUTATION = gql`
-  mutation ResetUserPassword($id: ID!, $password: String!) {
-    resetUserPassword(id: $id, password: $password) {
+  mutation ResetUserPassword($id: ID!, $password: String!, $myPassword: String) {
+    resetUserPassword(id: $id, password: $password, myPassword: $myPassword) {
       id
     }
   }
