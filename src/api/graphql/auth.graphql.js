@@ -37,25 +37,6 @@ export const LOGIN_MUTATION = gql`
   }
 `
 
-export const REGISTER_MUTATION = gql`
-  ${AUTH_PAYLOAD_FIELDS}
-  mutation Register(
-    $username: String!
-    $email: String
-    $password: String!
-    $passwordConfirmation: String!
-  ) {
-    register(
-      username: $username
-      email: $email
-      password: $password
-      passwordConfirmation: $passwordConfirmation
-    ) {
-      ...AuthPayloadFields
-    }
-  }
-`
-
 export const REFRESH_TOKEN_MUTATION = gql`
   ${AUTH_PAYLOAD_FIELDS}
   mutation RefreshToken {

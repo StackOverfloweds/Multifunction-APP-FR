@@ -408,6 +408,8 @@ Setiap push ke `main` memasang versi baru lewat GitHub Actions bila secrets serv
 
 ## Kelola Pengguna
 
+Pendaftaran umum ditutup; akun baru dibuat admin di halaman ini.
+
 Halaman `/users` tampil untuk admin dan super admin. Siapa boleh mengubah siapa ditentukan backend lewat field
 `manageable`; halaman ini hanya mengikutinya.
 
