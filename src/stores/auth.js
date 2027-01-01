@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 /**
  * Store ini HANYA menyimpan state (token, user) dan mutasi state murni.
- * Logic pemanggilan GraphQL (login/register/logout ke backend) sengaja
+ * Logic pemanggilan GraphQL (login/logout ke backend) sengaja
  * TIDAK diletakkan di sini, tapi di composable `useAuth` (src/composables/useAuth.js).
  *
  * Alasannya: store Pinia tidak enak dipakai untuk memanggil Apollo mutation
@@ -10,7 +10,7 @@ import { defineStore } from 'pinia'
  * "state" (store) dari "aksi ke server" (composable), keduanya bisa
  * dipakai ulang secara independen - store dibaca di mana saja (navbar,
  * router guard, dashboard), sedangkan composable dipanggil dari
- * form login/register/logout.
+ * form login/logout.
  */
 // GraphQL mengirim peran sebagai nama enum (SUPER_ADMIN), backend memakai super_admin.
 const normalize = (user) => (user ? { ...user, role: user.role?.toLowerCase() } : null)

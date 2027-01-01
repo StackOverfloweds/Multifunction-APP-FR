@@ -3,7 +3,6 @@ import { useMutation } from '@vue/apollo-composable'
 import { useRouter } from 'vue-router'
 import {
   LOGIN_MUTATION,
-  REGISTER_MUTATION,
   LOGOUT_MUTATION,
 } from '@/api/graphql/auth.graphql'
 import { useAuthStore } from '@/stores/auth'
@@ -13,7 +12,7 @@ import { apolloClient } from '@/api/apollo'
  * Composable terpusat untuk semua aksi autentikasi.
  *
  * Ini adalah "unit fungsi yang bisa dipakai di banyak tempat" yang
- * dimaksud: LoginView, RegisterView, dan AppNavbar
+ * dimaksud: LoginView dan AppNavbar
  * (tombol logout) semua memanggil composable yang sama ini,
  * bukan menulis ulang query/mutation GraphQL masing-masing.
  *
@@ -34,7 +33,6 @@ export function useAuth() {
   const errorMessage = ref('')
 
   const { mutate: loginMutation, loading: loginLoading } = useMutation(LOGIN_MUTATION)
-  const { mutate: registerMutation, loading: registerLoading } = useMutation(REGISTER_MUTATION)
   const { mutate: logoutMutation, loading: logoutLoading } = useMutation(LOGOUT_MUTATION)
 
   function extractErrorMessage(err) {
@@ -46,27 +44,6 @@ export function useAuth() {
     try {
       const result = await loginMutation({ username, password })
       const payload = result?.data?.login
-      if (payload) {
-        authStore.setSession({ token: payload.token, user: payload.user })
-        await goAfterLogin()
-      }
-      return payload
-    } catch (err) {
-      errorMessage.value = extractErrorMessage(err)
-      throw err
-    }
-  }
-
-  async function register({ username, email, password, passwordConfirmation }) {
-    errorMessage.value = ''
-    try {
-      const result = await registerMutation({
-        username,
-        email: email || null,
-        password,
-        passwordConfirmation,
-      })
-      const payload = result?.data?.register
       if (payload) {
         authStore.setSession({ token: payload.token, user: payload.user })
         await goAfterLogin()
@@ -100,10 +77,8 @@ export function useAuth() {
   return {
     errorMessage,
     loginLoading,
-    registerLoading,
     logoutLoading,
     login,
-    register,
     logout,
     leave,
   }

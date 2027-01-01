@@ -2,7 +2,7 @@
 /**
  * Padanan Vue dari resources/views/layouts/guest.blade.php di backend:
  * background radial-glow + grid, brand di atas, card auth di tengah,
- * footer copyright. Dipakai oleh LoginView & RegisterView lewat <slot />
+ * footer copyright. Dipakai oleh LoginView lewat <slot />
  * supaya markup wrapper ini tidak perlu ditulis ulang di kedua halaman.
  */
 </script>
